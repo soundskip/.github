@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check organization profile
+        run: |
+          test -s profile/README.md
+          grep -q '^!\[Soundskip\](https://raw.githubusercontent.com/soundskip/brand/' profile/README.md
+          for repo in protocol sdk server website brand; do
+            grep -Fq "(https://github.com/soundskip/$repo)" profile/README.md || exit 1
+          done
